@@ -14,3 +14,6 @@ tags: [Gits/Platform, Gits/Type/AI-First, Vendor/Yandex]
 
 ## Минусы / Нюансы
 - Экосистема завязана на Yandex Cloud.
+
+[[SourceCraft_Details.md]]
+
