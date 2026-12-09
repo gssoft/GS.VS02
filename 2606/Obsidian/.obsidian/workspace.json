@@ -22,6 +22,20 @@
             }
           },
           {
+            "id": "d8fc8175001c20ef",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Otus_RabbitMQ _Production.md.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Otus_RabbitMQ _Production.md"
+            }
+          },
+          {
             "id": "83999b937104b1fa",
             "type": "leaf",
             "state": {
@@ -34,8 +48,65 @@
               "icon": "lucide-file",
               "title": "Project Reference CSharp"
             }
+          },
+          {
+            "id": "86cf76798c300e78",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "M2 — Context Engineering.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "M2 — Context Engineering"
+            }
+          },
+          {
+            "id": "942b3fca79f2d343",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Untitled.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Untitled"
+            }
+          },
+          {
+            "id": "2709c896bbfde5ac",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Untitled 1.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Untitled 1"
+            }
+          },
+          {
+            "id": "afdb87a2a6117ccf",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Untitled 3.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Untitled 3"
+            }
           }
-        ]
+        ],
+        "currentTab": 6
       }
     ],
     "direction": "vertical"
@@ -97,7 +168,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 246.5
+    "width": 281.5
   },
   "right": {
     "id": "9fd8735f2c9f8c04",
@@ -197,7 +268,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 348.5
+    "width": 356.5
   },
   "left-ribbon": {
     "hiddenItems": {
@@ -211,51 +282,51 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "3580656081413f7f",
+  "active": "afdb87a2a6117ccf",
   "lastOpenFiles": [
-    "2026-12-02.md",
-    "Project Reference CSharp.md",
+    "Untitled 3.md",
+    "Untitled 1.md",
+    "Untitled.md",
+    "M2 — Context Engineering.md",
+    "M5 — Back-end.md",
+    "glossary-ai-agents.md.md",
+    "M7 — Мульти-агенты.md",
+    "M6 — Code-review QA деплой.md",
     "Редакторы для Obsidian.md",
-    "Gits_02.md",
+    "01_Knowledge/Gits/001_Index_of_Gits.md.md",
+    "Mos.hub.md",
     "GitFlic.md",
+    "GitVerse.md",
+    "261017_Obsidian_.pdf",
+    "Perplexity/261122/Что ты думаешь про Obsidian__Notion.md",
+    "Otus_RabbitMQ _Production.md.md",
+    "SourceCraft_Details.md.md",
+    "Project Reference CSharp.md",
+    "2026-11-12.md",
+    "2026-11-15.md",
+    "2026-12-02.md",
+    "Gits_02.md",
     "Untitled 3.base",
     "Untitled 2.canvas",
     "Untitled 2.base",
     "Untitled 1.base",
     "Untitled.base",
-    "2026-11-12.md",
     "Untitled 2.md",
-    "2026-11-15.md",
     "01_Knowledge/Gits 1/Platforms/SourceCraft.md.md",
-    "SourceCraft_Details.md.md",
     "SourceCraft.md",
     "01_Knowledge/Gits 1/Platforms/Forgejo.md.md",
     "01_Knowledge/Gits 1/Platforms/GitFlic.md.md",
-    "01_Knowledge/Gits 1/Platforms/GitVerse.md.md",
-    "Details.md",
-    "Perplexity/261122/Что ты думаешь про Obsidian__Notion.md",
     "Untitled 1.canvas",
     "Untitled.canvas",
-    "Gits_01.md",
-    "GitVerse.md",
-    "Mos.hub.md",
-    "pandoc.md",
     "Untitled 3.canvas",
     "Untitled 4.base",
-    "Untitled 5.md",
-    "Untitled 3.md",
-    "Untitled 4.md",
     "Untitled 4.canvas",
     "Untitled 5.canvas",
     "Untitled 6.canvas",
-    "Untitled 6.md",
     "Untitled 7.canvas",
-    "Untitled 7.md",
-    "01_Knowledge/Gits 1/001_Index_of_Gits.md.md",
     "01_Knowledge/Gits 1/Platforms",
     "01_Knowledge/Gits 1",
     "01_Knowledge/Gits/Platforms",
-    "01_Knowledge/Gits",
-    "01_Knowledge"
+    "01_Knowledge/Gits"
   ]
 }
