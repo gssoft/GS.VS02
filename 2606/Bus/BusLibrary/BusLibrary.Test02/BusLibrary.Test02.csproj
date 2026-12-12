@@ -13,7 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\BusLibrary03\BusLibrary03.csproj" />
+    <ProjectReference Include="..\BusLibrary04\BusLibrary04.csproj" />
   </ItemGroup>
 
   <ItemGroup>
