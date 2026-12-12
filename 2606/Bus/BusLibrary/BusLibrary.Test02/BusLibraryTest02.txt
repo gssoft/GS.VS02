@@ -1,0 +1,462 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+
+================================================================
+File Summary
+================================================================
+
+Purpose:
+--------
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+
+File Format:
+------------
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  a. A separator line (================)
+  b. The file path (File: path/to/file)
+  c. Another separator line
+  d. The full contents of the file
+  e. A blank line
+
+Usage Guidelines:
+-----------------
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+
+Notes:
+------
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: wwwroot/, **/*.css, **/*.txt, **/*.map, **/*.js
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+
+
+================================================================
+Directory Structure
+================================================================
+BusLibrary.Test02.csproj
+EventHubBothModeTests.cs
+EventHubDynamicModeTests.cs
+EventHubLifecycleTests.cs
+EventHubStaticModeTests.cs
+MSTestSettings.cs
+TestHandlers.cs
+TestMessages.cs
+
+================================================================
+Files
+================================================================
+
+================
+File: BusLibrary.Test02.csproj
+================
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <PackageReference Include="MSTest" Version="4.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BusLibrary03\BusLibrary03.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+</Project>
+
+================
+File: EventHubBothModeTests.cs
+================
+using BusLibrary;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace BusLibrary.Tests;
+
+[TestClass]
+public class EventHubBothModeTests
+{
+    private ServiceProvider _provider = null!;
+    private IEventHub _hub = null!;
+    private IDynamicSubscriptionManager _dynamicManager = null!;
+    private StaticTestHandler _staticHandler = null!;
+
+    [TestInitialize]
+    public async Task Setup()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging(b => b.AddConsole().SetMinimumLevel(LogLevel.Debug));
+        services.AddEventHub(opts =>
+        {
+            opts.ChannelCapacity = 100;
+            opts.Assemblies = new[] { typeof(StaticTestHandler).Assembly };
+        });
+
+        _provider = services.BuildServiceProvider();
+        _hub = _provider.GetRequiredService<IEventHub>();
+        _dynamicManager = _provider.GetRequiredService<IDynamicSubscriptionManager>();
+        _staticHandler = _provider.GetRequiredService<StaticTestHandler>();
+
+        await Task.Delay(100);
+    }
+
+    [TestCleanup]
+    public async Task Cleanup()
+    {
+        if (_hub is IAsyncDisposable ad) await ad.DisposeAsync();
+        await _provider.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task BothStaticAndDynamic_ReceiveSameMessage()
+    {
+        var dynamicHandler = new DynamicTestHandler();
+        _dynamicManager.Subscribe<TestMessage>("test:message", (msg, ct) =>
+        {
+            dynamicHandler.Received.Add(msg);
+            return ValueTask.CompletedTask;
+        });
+
+        var msg = new TestMessage();
+        await _hub.PublishAsync(msg);
+        await Task.Delay(300);
+
+        Assert.AreEqual(1, _staticHandler.ReceivedMessages.Count);
+        Assert.AreEqual(1, dynamicHandler.Received.Count);
+    }
+}
+
+================
+File: EventHubDynamicModeTests.cs
+================
+using BusLibrary;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace BusLibrary.Tests;
+
+[TestClass]
+public class EventHubDynamicModeTests
+{
+    private ServiceProvider _provider = null!;
+    private IEventHub _hub = null!;
+    private IDynamicSubscriptionManager _dynamicManager = null!;
+
+    [TestInitialize]
+    public async Task Setup()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging(b => b.AddConsole().SetMinimumLevel(LogLevel.Debug));
+        services.AddDynamicEventHub(opts => opts.ChannelCapacity = 100);
+
+        _provider = services.BuildServiceProvider();
+        _hub = _provider.GetRequiredService<IEventHub>();
+        _dynamicManager = _provider.GetRequiredService<IDynamicSubscriptionManager>();
+
+        await Task.Delay(100);
+    }
+
+    [TestCleanup]
+    public async Task Cleanup()
+    {
+        if (_hub is IAsyncDisposable ad) await ad.DisposeAsync();
+        await _provider.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task DynamicHandler_ReceivesMessage()
+    {
+        var handler = new DynamicTestHandler();
+        _dynamicManager.Subscribe<TestMessage>("test:message", (msg, ct) =>
+        {
+            handler.Received.Add(msg);
+            return ValueTask.CompletedTask;
+        });
+
+        var msg = new TestMessage();
+        await _hub.PublishAsync(msg);
+        await Task.Delay(300);
+
+        Assert.AreEqual(1, handler.Received.Count);
+        Assert.AreEqual("test:message", handler.Received.First().Key);
+    }
+
+    [TestMethod]
+    public async Task StaticHandler_IsIgnored_InDynamicMode()
+    {
+        var handler = new DynamicTestHandler();
+        _dynamicManager.Subscribe<TestMessage>("test:message", (msg, ct) =>
+        {
+            handler.Received.Add(msg);
+            return ValueTask.CompletedTask;
+        });
+
+        var msg = new TestMessage();
+        await _hub.PublishAsync(msg);
+        await Task.Delay(300);
+
+        // В dynamic mode статические обработчики вообще не должны загружаться
+        // Проверим, что никакой StaticTestHandler не вызывался
+        // (он даже не зарегистрирован в DI, т.к. сборки не передавали)
+        // Если он случайно зарегистрирован, тест упадет
+        Assert.IsFalse(_provider.GetServices<StaticTestHandler>().Any(),
+            "Static handler should not be registered in dynamic mode");
+        Assert.AreEqual(1, handler.Received.Count);
+    }
+
+    [TestMethod]
+    public async Task Unsubscribe_StopsDelivery()
+    {
+        var handler = new DynamicTestHandler();
+        var subscription = _dynamicManager.Subscribe<TestMessage>("test:message", (msg, ct) =>
+        {
+            handler.Received.Add(msg);
+            return ValueTask.CompletedTask;
+        });
+
+        await _hub.PublishAsync(new TestMessage());
+        await Task.Delay(200);
+        Assert.AreEqual(1, handler.Received.Count);
+
+        subscription.Dispose();
+
+        await _hub.PublishAsync(new TestMessage());
+        await Task.Delay(200);
+        Assert.AreEqual(1, handler.Received.Count, "No more messages after unsubscribe");
+    }
+}
+
+================
+File: EventHubLifecycleTests.cs
+================
+using BusLibrary;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.Threading.Channels;
+
+namespace BusLibrary.Tests;
+
+[TestClass]
+public class EventHubLifecycleTests
+{
+    [TestMethod]
+    public async Task DisposeAsync_CompletesWithoutError()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging(b => b.AddConsole().SetMinimumLevel(LogLevel.Debug));
+        services.AddEventHub();
+
+        var provider = services.BuildServiceProvider();
+        var hub = provider.GetRequiredService<IEventHub>();
+
+        for (int i = 0; i < 10; i++)
+            await hub.PublishAsync(new TestMessage());
+
+        await Task.Delay(200);
+
+        if (hub is IAsyncDisposable ad) await ad.DisposeAsync();
+        await provider.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task PublishingAfterDispose_CompletesSilently()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging(b => b.AddConsole());
+        services.AddEventHub();
+
+        var provider = services.BuildServiceProvider();
+        var hub = provider.GetRequiredService<IEventHub>();
+
+        if (hub is IAsyncDisposable ad) await ad.DisposeAsync();
+
+        // После Dispose публикация не должна кидать исключений (ChannelClosedException глушится)
+        await hub.PublishAsync(new TestMessage());
+    }
+}
+
+================
+File: EventHubStaticModeTests.cs
+================
+using BusLibrary;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace BusLibrary.Tests;
+
+[TestClass]
+public class EventHubStaticModeTests
+{
+    private ServiceProvider _provider = null!;
+    private IEventHub _hub = null!;
+    private StaticTestHandler _staticHandler = null!;
+
+    [TestInitialize]
+    public async Task Setup()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging(b => b.AddConsole().SetMinimumLevel(LogLevel.Debug));
+        services.AddStaticEventHub(opts =>
+        {
+            opts.ChannelCapacity = 100;
+            // Явно указываем сборку с обработчиками
+            opts.Assemblies = new[] { typeof(StaticTestHandler).Assembly };
+        });
+
+        _provider = services.BuildServiceProvider();
+        _hub = _provider.GetRequiredService<IEventHub>();
+        _staticHandler = _provider.GetRequiredService<StaticTestHandler>();
+
+        // Ждём запуска pump
+        await Task.Delay(100);
+    }
+
+    [TestCleanup]
+    public async Task Cleanup()
+    {
+        if (_hub is IAsyncDisposable ad) await ad.DisposeAsync();
+        await _provider.DisposeAsync();
+    }
+
+    [TestMethod]
+    public async Task StaticHandler_ReceivesMessage()
+    {
+        var msg = new TestMessage();
+        await _hub.PublishAsync(msg);
+        await Task.Delay(300);
+
+        Assert.AreEqual(1, _staticHandler.ReceivedMessages.Count);
+        Assert.AreEqual("test:message", _staticHandler.ReceivedMessages.First().Key);
+    }
+
+    [TestMethod]
+    public async Task DynamicSubscription_IsIgnored_InStaticMode()
+    {
+        var dynamicManager = _provider.GetRequiredService<IDynamicSubscriptionManager>();
+        var dynamicHandler = new DynamicTestHandler();
+
+        dynamicManager.Subscribe<TestMessage>("test:message", (msg, ct) =>
+        {
+            dynamicHandler.Received.Add(msg);
+            return ValueTask.CompletedTask;
+        });
+
+        var msg = new TestMessage();
+        await _hub.PublishAsync(msg);
+        await Task.Delay(300);
+
+        Assert.AreEqual(1, _staticHandler.ReceivedMessages.Count);
+        Assert.AreEqual(0, dynamicHandler.Received.Count,
+            "Dynamic handler should not be called in static mode");
+    }
+
+    [TestMethod]
+    public async Task MessageWithoutHandler_DoesNotThrow()
+    {
+        var msg = new AnotherTestMessage();
+        // Не должно быть исключений, даже если AnotherStaticHandler существует
+        await _hub.PublishAsync(msg);
+        await Task.Delay(200);
+    }
+}
+
+================
+File: MSTestSettings.cs
+================
+[assembly: Parallelize(Scope = ExecutionScope.MethodLevel)]
+
+================
+File: TestHandlers.cs
+================
+using BusLibrary;
+using System.Collections.Concurrent;
+
+namespace BusLibrary.Tests;
+
+[Handles("test:message")]
+public class StaticTestHandler : IMessageHandler<TestMessage>
+{
+    // Экземплярная коллекция — никакой статики
+    public ConcurrentBag<TestMessage> ReceivedMessages { get; } = new();
+
+    public ValueTask Handle(TestMessage message, CancellationToken ct)
+    {
+        ReceivedMessages.Add(message);
+        return ValueTask.CompletedTask;
+    }
+}
+
+[Handles("another:message")]
+public class AnotherStaticHandler : IMessageHandler<AnotherTestMessage>
+{
+    public ConcurrentBag<AnotherTestMessage> ReceivedMessages { get; } = new();
+
+    public ValueTask Handle(AnotherTestMessage message, CancellationToken ct)
+    {
+        ReceivedMessages.Add(message);
+        return ValueTask.CompletedTask;
+    }
+}
+
+// Для динамических тестов — без атрибута [Handles]
+public class DynamicTestHandler : IMessageHandler<TestMessage>
+{
+    public ConcurrentBag<TestMessage> Received { get; } = new();
+
+    public ValueTask Handle(TestMessage message, CancellationToken ct)
+    {
+        Received.Add(message);
+        return ValueTask.CompletedTask;
+    }
+}
+
+================
+File: TestMessages.cs
+================
+using BusLibrary;
+
+namespace BusLibrary.Tests;
+
+public record TestMessage : MessageBase
+{
+    public TestMessage() : base("test:message") { }
+}
+
+public record AnotherTestMessage : MessageBase
+{
+    public AnotherTestMessage() : base("another:message") { }
+}
+
+
+
+
+
+================================================================
+End of Codebase
+================================================================
